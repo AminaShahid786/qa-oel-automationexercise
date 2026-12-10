@@ -1,0 +1,4 @@
+case_name,email,password,expected_outcome
+valid_login,aminashahidx786@gmail.com,*12@34#AB%,logged_in
+unregistered_email,unregistered_sqa_999@example.com,TestPass123,incorrect
+wrong_password,aminashahidx786@gmail.com,WrongPass!999,incorrect
