@@ -48,6 +48,8 @@ def test_get_all_brands_list(call):
         assert payload.get("responseCode") == 200
         brands = payload.get("brands", [])
         assert isinstance(brands, list) and len(brands) > 0
+        for field in ("id", "brand"):
+            assert field in brands[0]
     else:
         assert "<html" in resp.text.lower() or "<!doctype html" in resp.text.lower()
 
@@ -92,6 +94,45 @@ def test_verify_login_invalid_credentials_api(call):
     payload = _parse_json_or_none(resp)
     if payload is not None:
         assert payload.get("responseCode") in (400, 404)
+        assert "message" in payload
+    else:
+        assert "<html" in resp.text.lower() or "<!doctype html" in resp.text.lower()
+
+
+def test_post_to_all_products_list_not_supported(call):
+    resp, elapsed = call("POST", "/api/productsList")
+    assert resp.status_code == 200
+    assert elapsed < MAX_SECONDS
+
+    payload = _parse_json_or_none(resp)
+    if payload is not None:
+        assert payload.get("responseCode") == 405
+        assert "message" in payload
+    else:
+        assert "<html" in resp.text.lower() or "<!doctype html" in resp.text.lower()
+
+
+def test_put_to_all_brands_list_not_supported(call):
+    resp, elapsed = call("PUT", "/api/brandsList")
+    assert resp.status_code == 200
+    assert elapsed < MAX_SECONDS
+
+    payload = _parse_json_or_none(resp)
+    if payload is not None:
+        assert payload.get("responseCode") == 405
+        assert "message" in payload
+    else:
+        assert "<html" in resp.text.lower() or "<!doctype html" in resp.text.lower()
+
+
+def test_delete_verify_login_not_supported(call):
+    resp, elapsed = call("DELETE", "/api/verifyLogin")
+    assert resp.status_code == 200
+    assert elapsed < MAX_SECONDS
+
+    payload = _parse_json_or_none(resp)
+    if payload is not None:
+        assert payload.get("responseCode") == 405
         assert "message" in payload
     else:
         assert "<html" in resp.text.lower() or "<!doctype html" in resp.text.lower()
